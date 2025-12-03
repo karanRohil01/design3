@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A E T H E R | Kinetic Mobile</title>
+    
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;400;600&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ----------------------------------------------------------------
+           1. CORE VARIABLES & RESET
+           ---------------------------------------------------------------- */
+        :root {
+            --bg-color: #030303;
+            --text-main: #f0f0f0;
+            --text-muted: #888;
+            --accent: #00ffcc; /* Cyber Teal */
+            --accent-secondary: #ff0055; /* Cyber Pink */
+            
+            /* Dynamic Variables */
+            --skew: 0deg;
+            --bg-rotate: 0deg;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Manrope', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            /* Hide default cursor on desktop, show on touch */
+        }
+        
+        @media (pointer: fine) {
+            body { cursor: none; }
+        }
+
+        /* ----------------------------------------------------------------
+           2. ATMOSPHERE & FX
+           ---------------------------------------------------------------- */
+        
+        /* Preloader */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease;
+        }
+        .loader-text {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 1.5rem;
+            letter-spacing: 5px;
+            color: var(--accent);
+            animation: blink 0.2s infinite;
+        }
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+        /* Grain Overlay */
+        .grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9000;
+            opacity: 0.07;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Floating Gradient Orb */
+        .gradient-orb {
+            position: fixed;
+            top: 20%;
+            left: 20%;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(0, 255, 204, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -2;
+            pointer-events: none;
+            animation: floatOrb 10s ease-in-out infinite;
+            will-change: transform;
+        }
+        @keyframes floatOrb {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(10%, 10%) scale(1.1); }
+        }
+
+        /* Rotating Background */
+        .rotating-bg {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 200vmax;
+            height: 200vmax;
+            z-index: -1;
+            background-image: url('https://www.transparenttextures.com/patterns/cubes.png');
+            background-size: 80px;
+            background-repeat: repeat;
+            opacity: 0.15;
+            transform: translate(-50%, -50%) rotate(var(--bg-rotate));
+            will-change: transform;
+        }
+
+        /* Custom Cursor (Desktop Only) */
+        .cursor-inner, .cursor-outer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: difference;
+            display: none; /* Hidden by default, shown via JS if desktop */
+        }
+        @media (pointer: fine) {
+            .cursor-inner, .cursor-outer { display: block; }
+        }
+        .cursor-inner { width: 8px; height: 8px; background: white; }
+        .cursor-outer { 
+            width: 40px; height: 40px; 
+            border: 1px solid rgba(255, 255, 255, 0.5); 
+            transition: width 0.3s, height 0.3s, background 0.3s; 
+        }
+
+        /* ----------------------------------------------------------------
+           3. TYPOGRAPHY & UTILS
+           ---------------------------------------------------------------- */
+        h1, h2, h3 {
+            font-family: 'Syncopate', sans-serif;
+            text-transform: uppercase;
+            margin: 0;
+            line-height: 1;
+        }
+
+        .scramble-text {
+            display: inline-block;
+            white-space: pre-wrap;
+        }
+        
+        /* The Skew Wrapper */
+        .skew-target {
+            will-change: transform;
+            transform-origin: center center;
+            transform: skewY(var(--skew));
+        }
+
+        /* ----------------------------------------------------------------
+           4. SECTIONS
+           ---------------------------------------------------------------- */
+        section {
+            position: relative;
+            min-height: 100vh;
+            /* Mobile improvement: use dvh for real full screen */
+            min-height: 100dvh; 
+            width: 100%;
+            padding: 0 5vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* HERO */
+        .hero {
+            align-items: center;
+            text-align: center;
+        }
+        .hero-title {
+            font-size: 13vw; /* Larger on mobile */
+            font-weight: 700;
+            letter-spacing: -0.05em;
+            color: transparent;
+            -webkit-text-stroke: 1px white;
+            position: relative;
+        }
+        .hero-title::before {
+            content: attr(data-text);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 0%;
+            height: 100%;
+            color: white;
+            -webkit-text-stroke: 0px transparent;
+            border-right: 2px solid var(--accent);
+            overflow: hidden;
+            animation: fillText 2s cubic-bezier(0.19, 1, 0.22, 1) forwards 1s;
+        }
+        @keyframes fillText { 100% { width: 100%; } }
+
+        .hero-subtitle {
+            margin-top: 2rem;
+            font-size: 1rem;
+            letter-spacing: 0.3rem;
+            color: var(--accent);
+            text-transform: uppercase;
+        }
+
+        /* MARQUEE */
+        .marquee-section {
+            min-height: 25vh;
+            background: var(--accent);
+            color: black;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            transform: rotate(-2deg) scale(1.05);
+            margin: 5vh 0;
+        }
+        .marquee-item {
+            font-family: 'Syncopate', sans-serif;
+            font-weight: 800;
+            font-size: 10vw;
+            margin-right: 4vw;
+        }
+
+        /* INTRO */
+        .intro { padding: 10vh 5vw; }
+        .intro-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5vw;
+            align-items: center;
+        }
+        .intro-img-box {
+            position: relative;
+            height: 60vh;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+        .intro-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(100%);
+            transition: filter 0.5s;
+        }
+        .intro-img-box:hover .intro-img { filter: grayscale(0%); }
+        
+        .intro-text h2 {
+            font-size: 5vw;
+            margin-bottom: 2rem;
+            color: white;
+        }
+        .intro-text p {
+            font-size: 1.2rem;
+            color: #aaa;
+            line-height: 1.6;
+        }
+
+        /* THE PORTAL (Mobile Optimized) */
+        .portal-section {
+            height: 100vh;
+            height: 100dvh; /* Mobile fix */
+            padding: 0;
+            background: black;
+        }
+        .portal-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .portal-mask {
+            width: 60vw;
+            height: 40vh;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            clip-path: circle(30% at 50% 50%);
+            background: #111;
+        }
+        .portal-img {
+            width: 100vw;
+            height: 100dvh;
+            object-fit: cover;
+            transform: scale(1.2);
+            opacity: 0.8;
+        }
+        .portal-text {
+            position: absolute;
+            z-index: 3;
+            text-align: center;
+            width: 100%;
+            pointer-events: none;
+        }
+        .portal-text h2 {
+            font-size: 10vw;
+            color: white;
+            text-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        /* GALLERY / FEATURES */
+        .gallery {
+            padding-top: 15vh;
+            background: var(--bg-color);
+            z-index: 5;
+        }
+        .gallery-header {
+            text-align: center;
+            font-size: 10vw;
+            margin-bottom: 10vh;
+            background: linear-gradient(to right, #fff, #666);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        .card {
+            background: rgba(255,255,255,0.03);
+            padding: 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+        /* Gradient Glow on Card Hover */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(0, 255, 204, 0.1), transparent);
+            transform: translateX(-100%);
+            transition: 0.5s;
+        }
+        .card:hover::before { transform: translateX(100%); }
+        .card:hover { 
+            border-color: var(--accent); 
+            transform: translateY(-10px);
+        }
+        .card-num {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 2.5rem;
+            color: var(--accent-secondary);
+            margin-bottom: 1rem;
+            display: block;
+        }
+        .card h3 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        /* FOOTER */
+        .footer {
+            min-height: 50vh;
+            align-items: center;
+            text-align: center;
+        }
+        .footer h2 {
+            font-size: 15vw;
+            color: #111;
+            -webkit-text-stroke: 1px #333;
+        }
+
+        /* ----------------------------------------------------------------
+           5. MOBILE OPTIMIZATIONS
+           ---------------------------------------------------------------- */
+        @media (max-width: 768px) {
+            /* Adjust Typography */
+            .hero-title { font-size: 18vw; }
+            .intro-text h2 { font-size: 10vw; }
+            .intro p { font-size: 1.1rem; }
+            
+            /* Stack Grid */
+            .intro-container { grid-template-columns: 1fr; }
+            /* Reorder for mobile flow: Text first, then image */
+            .intro-text { order: 1; margin-bottom: 2rem; }
+            .intro-img-box { order: 2; height: 50vh; }
+            
+            .gallery-grid { grid-template-columns: 1fr; }
+            
+            /* Mobile Staggered Layout for Cards */
+            .card:nth-child(even) { margin-left: 20px; border-right: none; border-left: 4px solid var(--accent); }
+            .card:nth-child(odd) { margin-right: 20px; border-left: none; border-right: 4px solid var(--accent-secondary); }
+            
+            /* Portal Adjustments */
+            .portal-mask { width: 80vw; height: 35vh; }
+            
+            /* Orb intensity */
+            .gradient-orb { opacity: 0.6; width: 400px; height: 400px; }
+        }
+
+        html.lenis, html.lenis body { height: auto; }
+        .lenis.lenis-smooth { scroll-behavior: auto !important; }
+        .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+        .lenis.lenis-stopped { overflow: hidden; }
+    </style>
+</head>
+<body>
+
+    <!-- LOADER -->
+    <div class="loader">
+        <div class="loader-text">SYSTEM_BOOT</div>
+    </div>
+
+    <!-- BACKGROUND FX -->
+    <div class="grain"></div>
+    <div class="rotating-bg"></div>
+    <div class="gradient-orb"></div>
+    
+    <!-- CURSOR -->
+    <div class="cursor-inner"></div>
+    <div class="cursor-outer"></div>
+
+    <main>
+        
+        <!-- SECTION 1: HERO -->
+        <section class="hero">
+            <div class="skew-target">
+                <!-- data-text used for CSS animation fill -->
+                <h1 class="hero-title" data-text="AETHER">AETHER</h1>
+                <div class="hero-subtitle reveal-up">Kinetic Web Experience</div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: MARQUEE -->
+        <section class="marquee-section">
+            <div class="marquee-track">
+                <div class="marquee-item">VELOCITY • GRAVITY • MOMENTUM •</div>
+                <div class="marquee-item">VELOCITY • GRAVITY • MOMENTUM •</div>
+                <div class="marquee-item">VELOCITY • GRAVITY • MOMENTUM •</div>
+                <div class="marquee-item">VELOCITY • GRAVITY • MOMENTUM •</div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: INTRO -->
+        <section class="intro">
+            <div class="intro-container skew-target">
+                <div class="intro-text">
+                    <!-- Text scramble effect will target this class -->
+                    <h2 class="scramble-target">DIGITAL<br>PHYSICS</h2>
+                    <p class="reveal-fade">We render more than pixels. We render weight, friction, and inertia. On mobile, touch becomes a direct manipulation of the digital fabric.</p>
+                </div>
+                <div class="intro-img-box reveal-scale">
+                    <img src="https://images.unsplash.com/photo-1614851099511-6730f73f3134?q=80&w=1000&auto=format&fit=crop" class="intro-img" alt="Cyberpunk Art">
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: THE PORTAL -->
+        <section class="portal-section">
+            <div class="portal-container">
+                <div class="portal-mask">
+                    <img src="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=1000&auto=format&fit=crop" class="portal-img" alt="Portal">
+                </div>
+                <div class="portal-text">
+                    <h2>ENTER</h2>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: GALLERY -->
+        <section class="gallery">
+            <div class="skew-target">
+                <h2 class="gallery-header scramble-target">MODULES</h2>
+                <div class="gallery-grid">
+                    <div class="card reveal-slide-left">
+                        <span class="card-num">01</span>
+                        <h3>Friction</h3>
+                        <p>Simulated surface resistance creates a tactile scroll feel.</p>
+                    </div>
+                    <div class="card reveal-slide-right">
+                        <span class="card-num">02</span>
+                        <h3>Inertia</h3>
+                        <p>Momentum carries content forward after interaction stops.</p>
+                    </div>
+                    <div class="card reveal-slide-left">
+                        <span class="card-num">03</span>
+                        <h3>Skew</h3>
+                        <p>Visual distortion based on velocity for speed perception.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: FOOTER -->
+        <section class="footer">
+            <div class="skew-target">
+                <h2 class="footer-reveal">END OF LINE</h2>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- SCRIPTS -->
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <!-- Text Scramble Utility -->
+    <script src="https://unpkg.com/scramble-text@1.0.2/dist/scramble-text.min.js"></script>
+
+    <script>
+        // --- 1. PRELOADER & SETUP ---
+        window.addEventListener('load', () => {
+            const loader = document.querySelector('.loader');
+            const loaderText = document.querySelector('.loader-text');
+            
+            // simple text scramble for loader
+            const chars = '!@#$%^&*()_+';
+            let iter = 0;
+            const original = loaderText.innerText;
+            
+            const interval = setInterval(() => {
+                loaderText.innerText = original.split('').map((letter, index) => {
+                    if(index < iter) return original[index];
+                    return chars[Math.floor(Math.random() * chars.length)]
+                }).join('');
+                if(iter >= original.length) clearInterval(interval);
+                iter += 1/3;
+            }, 30);
+
+            setTimeout(() => {
+                gsap.to(loader, { opacity: 0, duration: 0.5, onComplete: () => loader.style.display = 'none' });
+            }, 1500);
+        });
+
+        // --- 2. LENIS INIT ---
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            direction: 'vertical',
+            smooth: true,
+            smoothTouch: false, // Keep native touch feeling but synced
+            touchMultiplier: 2,
+        });
+
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Sync Lenis & GSAP
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+        gsap.ticker.lagSmoothing(0);
+
+        // --- 3. SCROLL PHYSICS (Skew & Rotate) ---
+        const skewTargets = document.querySelectorAll('.skew-target');
+        const rotatingBg = document.querySelector('.rotating-bg');
+        
+        lenis.on('scroll', (e) => {
+            // Skew logic
+            let skew = e.velocity / 200;
+            skew = Math.max(Math.min(skew, 5), -5);
+            
+            skewTargets.forEach(el => {
+                el.style.transform = `skewY(${skew}deg)`;
+            });
+
+            // Background Rotation
+            const rotate = e.animatedScroll / 20;
+            rotatingBg.style.transform = `translate(-50%, -50%) rotate(${rotate}deg)`;
+        });
+
+        // --- 4. PORTAL PINNING (Mobile Optimized) ---
+        const portalTl = gsap.timeline({
+            scrollTrigger: {
+                trigger: ".portal-section",
+                start: "top top",
+                end: "+=150%", // Pin distance
+                scrub: true,
+                pin: true,
+                anticipatePin: 1
+            }
+        });
+
+        portalTl
+            .to(".portal-mask", {
+                clipPath: "circle(100% at 50% 50%)", // Expand circle to full
+                width: "100vw",
+                height: "100dvh", // Use dynamic viewport height
+                duration: 1,
+                ease: "power2.inOut"
+            })
+            .to(".portal-img", {
+                scale: 1,
+                opacity: 0.4, // Fade out slightly for text readability if needed
+                duration: 1
+            }, "<")
+            .to(".portal-text", {
+                opacity: 0,
+                scale: 2,
+                duration: 0.5
+            }, 0);
+
+
+        // --- 5. TEXT SCRAMBLE REVEAL EFFECT ---
+        // A custom GSAP effect for decoding text
+        const scrambleElements = document.querySelectorAll('.scramble-target');
+        const cypherChars = 'ABX¥%10_#<>';
+        
+        scrambleElements.forEach(el => {
+            const originalText = el.innerText;
+            
+            ScrollTrigger.create({
+                trigger: el,
+                start: "top 80%",
+                onEnter: () => {
+                    let iteration = 0;
+                    const interval = setInterval(() => {
+                        el.innerText = originalText
+                            .split("")
+                            .map((letter, index) => {
+                                if(index < iteration) return originalText[index];
+                                return cypherChars[Math.floor(Math.random() * cypherChars.length)]
+                            })
+                            .join("");
+                        
+                        if(iteration >= originalText.length) clearInterval(interval);
+                        iteration += 1/2; 
+                    }, 30);
+                }
+            });
+        });
+
+        // --- 6. ANIMATIONS ---
+        
+        // Marquee
+        gsap.to(".marquee-track", {
+            xPercent: -20,
+            ease: "none",
+            scrollTrigger: {
+                trigger: ".marquee-section",
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.5
+            }
+        });
+
+        // Intro Image Scale
+        gsap.from(".reveal-scale", {
+            scale: 0.8,
+            opacity: 0,
+            duration: 1,
+            scrollTrigger: { trigger: ".intro", start: "top 70%" }
+        });
+
+        // Mobile Staggered Cards (Slide in from sides)
+        // Note: We use simple x/opacity. 
+        // On desktop, this just looks like a nice reveal. On mobile, it feels dynamic.
+        
+        // Odd cards (left)
+        gsap.utils.toArray('.reveal-slide-left').forEach(card => {
+            gsap.from(card, {
+                x: -50, opacity: 0, duration: 1,
+                scrollTrigger: { trigger: card, start: "top 85%" }
+            });
+        });
+        
+        // Even cards (right)
+        gsap.utils.toArray('.reveal-slide-right').forEach(card => {
+            gsap.from(card, {
+                x: 50, opacity: 0, duration: 1,
+                scrollTrigger: { trigger: card, start: "top 85%" }
+            });
+        });
+
+        // Footer Reveal
+        gsap.from(".footer-reveal", {
+            y: 100, opacity: 0, duration: 1.5,
+            scrollTrigger: { trigger: ".footer", start: "top 80%" }
+        });
+
+        // --- 7. CURSOR LOGIC (Desktop) ---
+        const cursorInner = document.querySelector('.cursor-inner');
+        const cursorOuter = document.querySelector('.cursor-outer');
+
+        window.addEventListener('mousemove', (e) => {
+            cursorInner.style.left = e.clientX + 'px';
+            cursorInner.style.top = e.clientY + 'px';
+            
+            cursorOuter.animate({
+                left: e.clientX + 'px',
+                top: e.clientY + 'px'
+            }, { duration: 500, fill: "forwards" });
+        });
+
+    </script>
+</body>
+</html>
